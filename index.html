@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d1c">
+  <meta name="description" content="MyMusic — your private offline music library">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>MyMusic — Your private music space</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">♫</span><span>MyMusic</span></a>
+      <p class="nav-label">LIBRARY</p>
+      <button class="nav-item active" data-view="all"><span>▤</span> All songs</button>
+      <button class="nav-item" data-view="playlists"><span>▧</span> Playlists</button>
+      <button class="nav-item" data-view="offline"><span>⇩</span> Available offline</button>
+      <div class="sidebar-note">
+        <span class="note-icon">✦</span>
+        <strong>Your music, your space.</strong>
+        <small>Songs you add here stay in this browser on this device.</small>
+      </div>
+      <div class="sidebar-bottom">PRIVATE MUSIC LIBRARY</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">♫</span> MyMusic</div>
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search songs or artists…"></label>
+        <button id="installBtn" class="outline-btn" hidden>Install app</button>
+        <span class="private-pill"><i></i> Private</span>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">YOUR PERSONAL MUSIC SPACE</p>
+          <h1>Your music.<br><em>Your world.</em></h1>
+          <p class="hero-sub">Keep your favourite tracks close. Add your own audio files and listen even when you're offline.</p>
+          <div class="hero-actions">
+            <label class="primary-btn upload-btn">＋ Add songs<input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple></label>
+            <button id="createPlaylistBtn" class="ghost-btn">＋ New playlist</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orb orb-one"></div><div class="orb orb-two"></div>
+          <div class="vinyl"><div class="vinyl-center">♫</div></div>
+          <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading">
+          <div><p class="eyebrow" id="sectionEyebrow">YOUR COLLECTION</p><h2 id="sectionTitle">All songs</h2></div>
+          <span class="count" id="songCount">0 tracks</span>
+        </div>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">♫</div>
+          <h3>Your library is waiting</h3>
+          <p>Add audio files from your phone or computer to get started.</p>
+          <label class="primary-btn upload-btn">Choose music<input type="file" accept="audio/*" multiple class="empty-upload"></label>
+        </div>
+        <div id="songList" class="song-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="player" id="player">
+    <div class="now-playing">
+      <div class="cover-mini" id="currentCover">♫</div>
+      <div class="track-meta"><strong id="currentTitle">Nothing playing</strong><small id="currentArtist">Choose a song from your library</small></div>
+    </div>
+    <div class="player-center">
+      <div class="controls">
+        <button id="prevBtn" aria-label="Previous song">◀|</button>
+        <button id="playBtn" class="play-button" aria-label="Play">▶</button>
+        <button id="nextBtn" aria-label="Next song">|▶</button>
+      </div>
+      <div class="progress-row"><span id="currentTime">0:00</span><input id="seekBar" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div>
+    </div>
+    <div class="player-right"><span>♫</span><span class="offline-label">Offline-ready</span></div>
+  </footer>
+  <audio id="audio"></audio>
+  <dialog id="playlistDialog">
+    <form method="dialog" id="playlistForm">
+      <button class="dialog-close" value="cancel" aria-label="Close">×</button>
+      <p class="eyebrow">ORGANISE YOUR MUSIC</p><h2>New playlist</h2>
+      <input id="playlistName" class="text-input" placeholder="Playlist name" maxlength="40" required>
+      <button class="primary-btn dialog-submit" value="default">Create playlist</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
