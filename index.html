@@ -4,10 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#100d1c">
-  <meta name="description" content="MyMusic — your private offline music library">
+  <meta name="description" content="MyMusic — your private music library">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
   <title>MyMusic — Your private music space</title>
+  <style>
+    .account-btn{border:1px solid #59466f;background:#211a2e;color:#e9ddff;border-radius:11px;padding:10px 13px;font-size:12px;white-space:nowrap}
+    #authDialog{background:#1b1528;color:white;border:1px solid #57446d;border-radius:18px;padding:26px;width:min(92%,390px)}
+    #authDialog::backdrop{background:#05030acc;backdrop-filter:blur(4px)}
+    #authDialog h2{font:600 24px 'Space Grotesk';margin:8px 0 18px}
+    #authDialog input{display:block;width:100%;margin:10px 0;padding:13px;border:1px solid #514064;background:#100d18;color:white;border-radius:10px;outline:none}
+    #authDialog button{cursor:pointer}
+    .auth-submit{width:100%;margin-top:10px;border:0}
+    .auth-help{font-size:11px;color:#b9adc9;line-height:1.5}
+    .cloud-status{font-size:11px;color:#b9a9d2;margin-left:8px}
+    @media(max-width:600px){.account-btn{padding:8px;font-size:10px}}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -20,26 +32,27 @@
       <div class="sidebar-note">
         <span class="note-icon">✦</span>
         <strong>Your music, your space.</strong>
-        <small>Songs you add here stay in this browser on this device.</small>
+        <small>Sign in to sync your private music between your devices.</small>
       </div>
       <div class="sidebar-bottom">PRIVATE MUSIC LIBRARY</div>
     </aside>
-
     <main class="main">
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark">♫</span> MyMusic</div>
         <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search songs or artists…"></label>
         <button id="installBtn" class="outline-btn" hidden>Install app</button>
+        <span id="cloudStatus" class="cloud-status">Not signed in</span>
+        <button id="accountBtn" class="account-btn">Sign in</button>
         <span class="private-pill"><i></i> Private</span>
       </header>
-
       <section class="hero">
         <div class="hero-copy">
           <p class="eyebrow">YOUR PERSONAL MUSIC SPACE</p>
           <h1>Your music.<br><em>Your world.</em></h1>
-          <p class="hero-sub">Keep your favourite tracks close. Add your own audio files and listen even when you're offline.</p>
+          <p class="hero-sub">Upload your own audio files, keep them in your private cloud library and listen across your devices.</p>
           <div class="hero-actions">
             <label class="primary-btn upload-btn">＋ Add songs<input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple></label>
+            <button id="syncBtn" class="ghost-btn">↻ Sync cloud</button>
             <button id="createPlaylistBtn" class="ghost-btn">＋ New playlist</button>
           </div>
         </div>
@@ -49,15 +62,13 @@
           <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
         </div>
       </section>
-
       <section class="content-section">
         <div class="section-heading">
           <div><p class="eyebrow" id="sectionEyebrow">YOUR COLLECTION</p><h2 id="sectionTitle">All songs</h2></div>
           <span class="count" id="songCount">0 tracks</span>
         </div>
         <div id="emptyState" class="empty-state">
-          <div class="empty-icon">♫</div>
-          <h3>Your library is waiting</h3>
+          <div class="empty-icon">♫</div><h3>Your library is waiting</h3>
           <p>Add audio files from your phone or computer to get started.</p>
           <label class="primary-btn upload-btn">Choose music<input type="file" accept="audio/*" multiple class="empty-upload"></label>
         </div>
@@ -65,23 +76,24 @@
       </section>
     </main>
   </div>
-
   <footer class="player" id="player">
-    <div class="now-playing">
-      <div class="cover-mini" id="currentCover">♫</div>
-      <div class="track-meta"><strong id="currentTitle">Nothing playing</strong><small id="currentArtist">Choose a song from your library</small></div>
-    </div>
+    <div class="now-playing"><div class="cover-mini" id="currentCover">♫</div><div class="track-meta"><strong id="currentTitle">Nothing playing</strong><small id="currentArtist">Choose a song from your library</small></div></div>
     <div class="player-center">
-      <div class="controls">
-        <button id="prevBtn" aria-label="Previous song">◀|</button>
-        <button id="playBtn" class="play-button" aria-label="Play">▶</button>
-        <button id="nextBtn" aria-label="Next song">|▶</button>
-      </div>
+      <div class="controls"><button id="prevBtn" aria-label="Previous song">◀|</button><button id="playBtn" class="play-button" aria-label="Play">▶</button><button id="nextBtn" aria-label="Next song">|▶</button></div>
       <div class="progress-row"><span id="currentTime">0:00</span><input id="seekBar" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div>
     </div>
     <div class="player-right"><span>♫</span><span class="offline-label">Offline-ready</span></div>
   </footer>
-  <audio id="audio"></audio>
+  <dialog id="authDialog">
+    <form id="authForm">
+      <button type="button" id="closeAuth" class="dialog-close" style="float:right;border:0;background:none;color:#b9a8cb;font-size:24px">×</button>
+      <p class="eyebrow">PRIVATE CLOUD LIBRARY</p><h2>Sign in to MyMusic</h2>
+      <input id="authEmail" type="email" autocomplete="username" placeholder="Email address" required>
+      <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" required>
+      <button class="primary-btn auth-submit" type="submit">Sign in</button>
+      <p class="auth-help">Use the email and password for the account you already created in Supabase. New account registration is disabled.</p>
+    </form>
+  </dialog>
   <dialog id="playlistDialog">
     <form method="dialog" id="playlistForm">
       <button class="dialog-close" value="cancel" aria-label="Close">×</button>
@@ -91,6 +103,8 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
+  <audio id="audio"></audio>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>
